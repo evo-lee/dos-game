@@ -26,6 +26,13 @@ cd server && AUTH_USER=test AUTH_PASS=test123 SESSION_SECRET=dev node index.js
 # 打开 http://127.0.0.1:8342
 ```
 
+或者用 Docker 一条命令跑起来：
+
+```bash
+cp deploy/dos-game.env.example .env   # 填好账号密码
+docker compose up -d --build
+```
+
 ## 部署 / 加游戏
 
 - 部署到服务器（nginx + HTTPS + systemd）：见 [deploy/DEPLOY.md](./deploy/DEPLOY.md)

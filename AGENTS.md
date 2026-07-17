@@ -8,11 +8,11 @@ A **self-hosted web platform for DOS games**: games run entirely in the browser 
 
 Built-in games (内置游戏), id → name:
 
-| id | Game | Year | Startup |
-|----|------|------|---------|
-| `sword` | 仙剑奇侠传 Legend of Sword and Fairy | 1995 | `PAL!.EXE` |
-| `xuanyuan1` | 轩辕剑一 Xuan-Yuan Sword 1 | 1990 | `ASMDRV` + `RPG` |
-| `xuanyuan2` | 轩辕剑二 Xuan-Yuan Sword 2 | 1994 | `SWD2.EXE` |
+| id          | Game                            | Year | Startup          |
+| ----------- | ------------------------------- | ---- | ---------------- |
+| `sword`     | 仙剑奇侠传 Legend of Sword and Fairy | 1995 | `PAL!.EXE`       |
+| `xuanyuan1` | 轩辕剑一 Xuan-Yuan Sword 1          | 1990 | `ASMDRV` + `RPG` |
+| `xuanyuan2` | 轩辕剑二 Xuan-Yuan Sword 2          | 1994 | `SWD2.EXE`       |
 
 Key facts (关键事实):
 
@@ -50,7 +50,7 @@ deploy/                 DEPLOY.md, dos-game.service, nginx.conf.example, dos-gam
   - Local dev (本地开发): inline env vars, see "Run locally" below.
   - Production (生产): `/etc/dos-game.env`, template at `deploy/dos-game.env.example`; `chmod 600` it. The systemd unit loads it via `EnvironmentFile=`.
 - **Session mechanism** (会话机制): successful `POST /api/login` sets an HMAC-signed `dosgame_session` cookie (httpOnly, SameSite=Lax, Secure behind HTTPS, 30-day expiry). No server-side session store; restarting the server does NOT invalidate sessions.
-- **Change password** (改密码): edit `/etc/dos-game.env`, then `systemctl restart dos-game`. Existing session cookies stay valid until expiry — to force-logout every device, also change `SESSION_SECRET`. (想踢掉所有已登录设备，连 SESSION_SECRET 一起换。)
+- **Change password** (改密码): edit `/etc/dos-game.env`, then `systemctl restart dos-game`. Existing session cookies stay valid until expiry — to force-logout every device, also change `SESSION_SECRET`. (想踢掉所有已登录设备，连 SESSION\_SECRET 一起换。)
 - **Brute-force guard** (防爆破): 5 consecutive failures lock login globally for 10 minutes (single-user design; returns HTTP 429).
 - Auth matrix (鉴权矩阵): `/login.html`, `/login.js`, `POST /api/login` are public; everything else — pages, bundles, `/api/games`, `/api/save/*` — requires the session cookie. Unauthenticated page requests 302 to `/login.html`; API requests get 401.
 
@@ -72,6 +72,22 @@ Prerequisites: Linux, nginx, a domain with SSL certs. (前提：Linux + nginx + 
 4. nginx: reverse proxy + HTTPS per `deploy/nginx.conf.example`, then `nginx -t && systemctl reload nginx`
 
 Routine updates = re-rsync + `systemctl restart dos-game`; frontend/bundle-only changes need no restart. (日常更新重新 rsync 即可，仅前端改动不用重启。)
+
+## Run with Docker (Docker 打包运行)
+
+Alternative to the systemd path — pick one, not both. (与 systemd 方式二选一。)
+
+```bash
+cp deploy/dos-game.env.example .env   # fill AUTH_USER / AUTH_PASS / SESSION_SECRET (填账密)
+docker compose up -d --build          # image build runs build-bundle.sh for every game
+```
+
+- `Dockerfile` is two-stage: builder (`node:20-alpine` + bash/zip) bundles all games from `games-src/`; the runtime stage contains only `server/` + `web/` and runs as the non-root `node` user with a `/login.html` healthcheck. (两阶段构建：打包游戏 → 轻量运行镜像，非 root 运行，带健康检查。)
+- Container env presets: `HOST=0.0.0.0`, `PORT=8342`, `DATA_DIR=/data`. Credentials are injected by compose from `.env` (gitignored). (容器内预设 HOST/PORT/DATA_DIR，账密由 compose 从 .env 注入。)
+- Saves live in the named volume `dos-game-data` mounted at `/data` — `docker compose down` keeps them; back up saves = back up that volume. (存档在命名卷里，down 不丢档。)
+- Port binding defaults to `127.0.0.1:8342` for reverse-proxy setups; change to `"8342:8342"` in `docker-compose.yml` for direct exposure. (默认只绑本机给反代用，直连需改端口映射。)
+- Update flow (更新): `git pull && docker compose up -d --build`.
+- Build context excludes legacy Windows-play files, `server/data`, and prebuilt bundles via `.dockerignore`. (构建上下文已排除无关文件。)
 
 ## Add a new DOS game — the standard procedure (新增游戏的统一标准)
 
@@ -130,3 +146,4 @@ curl -b /tmp/cj http://127.0.0.1:8342/api/games
 - `.wasm` must be served with MIME `application/wasm` (handled in server/index.js) — mind this if you swap the static host. (换静态托管注意 wasm MIME。)
 - `server/data/` is the only stateful directory; carry it over when migrating servers to keep all saves. (迁移服务器只需带走 server/data。)
 - Legacy Windows-local play (`dosbox.exe` + `jianti.conf`/`fanti.conf` + `dos_*.bat`) still works and mounts `games-src\sword`; it is unrelated to the web platform. (仓库里保留的 Windows 本地玩法与网页平台无关。)
+

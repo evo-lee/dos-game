@@ -1,0 +1,16 @@
+.git
+.remember
+.claude
+node_modules
+server/data
+web/game/*.jsdos
+*.env
+# Windows 本地玩法文件，与镜像无关
+dosbox.exe
+*.dll
+dos_cn.bat
+dos_tc.bat
+jianti.conf
+fanti.conf
+screenshots
+*.md

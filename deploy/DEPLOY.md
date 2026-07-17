@@ -46,6 +46,23 @@ sudo nginx -t && sudo systemctl reload nginx
 
 域名 A 记录指到服务器 IP 后，浏览器打开 `https://你的域名` 即可。
 
+## 可选：Docker 方式部署
+
+不想装 Node/systemd 的话，也可以用 Docker（服务器需已装 Docker + compose 插件）：
+
+```bash
+# 服务器上（或本地构建好推镜像仓库均可）
+git clone <本仓库> /opt/dos-game && cd /opt/dos-game
+cp deploy/dos-game.env.example .env
+vim .env                     # 填 AUTH_USER / AUTH_PASS / SESSION_SECRET
+docker compose up -d --build # 构建时自动打包全部游戏 bundle
+```
+
+- 监听 `127.0.0.1:8342`，nginx 反代配置与 systemd 方式完全相同；想不经反代直接访问，把 compose 里改成 `"8342:8342"`
+- 所有云存档在命名卷 `dos-game-data` 里，`docker compose down` 不会丢档；备份存档 = 备份该卷
+- 更新：`git pull && docker compose up -d --build`
+- 注意：Docker 方式与 systemd 方式二选一即可；小内存机器两种方式的运行时开销几乎一样（游戏模拟都在浏览器端）
+
 ## 三、日常更新
 
 改了前端/后端代码或重打了 bundle 后：

@@ -1,0 +1,21 @@
+# 用法：
+#   1. cp deploy/dos-game.env.example .env   # 填 AUTH_USER / AUTH_PASS / SESSION_SECRET
+#   2. docker compose up -d --build
+#   3. 反代场景保持 127.0.0.1 绑定；想直接对外访问改成 "8342:8342"
+services:
+  dos-game:
+    build: .
+    image: dos-game
+    ports:
+      - "127.0.0.1:8342:8342"
+    environment:
+      AUTH_USER: ${AUTH_USER:?请在 .env 里设置 AUTH_USER}
+      AUTH_PASS: ${AUTH_PASS:?请在 .env 里设置 AUTH_PASS}
+      SESSION_SECRET: ${SESSION_SECRET:?请在 .env 里设置 SESSION_SECRET}
+    volumes:
+      - dos-game-data:/data
+    restart: unless-stopped
+
+volumes:
+  # 命名卷（含所有云存档与备份）；备份存档 = 备份这个卷
+  dos-game-data:
