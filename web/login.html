@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>仙剑奇侠传 · 登录</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+        display: flex; align-items: center; justify-content: center;
+        background: #0d0d14;
+        color: #e8e0d0;
+        font-family: "Songti SC", "STSong", "SimSun", serif;
+    }
+    .card {
+        width: min(90vw, 340px);
+        padding: 40px 32px;
+        border: 1px solid #3a3550;
+        border-radius: 8px;
+        background: #16141f;
+        text-align: center;
+    }
+    h1 { font-size: 26px; letter-spacing: 8px; margin-bottom: 6px; }
+    .sub { font-size: 13px; color: #8a8296; letter-spacing: 3px; margin-bottom: 28px; }
+    input {
+        width: 100%; padding: 10px 12px; margin-bottom: 14px;
+        background: #0d0d14; border: 1px solid #3a3550; border-radius: 4px;
+        color: #e8e0d0; font-size: 15px; outline: none;
+    }
+    input:focus { border-color: #7a6dbd; }
+    button {
+        width: 100%; padding: 10px; margin-top: 6px;
+        background: #4a3f7a; color: #f0ead8; border: none; border-radius: 4px;
+        font-size: 16px; letter-spacing: 6px; cursor: pointer; font-family: inherit;
+    }
+    button:hover { background: #5b4e96; }
+    button:disabled { opacity: .5; cursor: default; }
+    .error { color: #d9776f; font-size: 13px; min-height: 18px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>仙剑奇侠传</h1>
+    <div class="sub">御剑乘风来 · 除魔天地间</div>
+    <form id="form">
+        <input id="username" type="text" placeholder="用户名" autocomplete="username" required>
+        <input id="password" type="password" placeholder="密码" autocomplete="current-password" required>
+        <button id="btn" type="submit">进 入</button>
+        <div class="error" id="error"></div>
+    </form>
+</div>
+<script src="/login.js"></script>
+</body>
+</html>

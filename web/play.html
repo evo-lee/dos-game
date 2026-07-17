@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>游玩中 · DOS 游戏库</title>
+<link href="/vendor/jsdos/js-dos.css" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #0d0d14; overflow: hidden; }
+    body { display: flex; flex-direction: column; font-family: "Songti SC", "STSong", "SimSun", serif; }
+    #topbar {
+        display: flex; align-items: center; gap: 12px;
+        padding: 8px 14px; background: #16141f; border-bottom: 1px solid #3a3550;
+        color: #e8e0d0; flex: none;
+    }
+    #topbar a.back { color: #8a8296; text-decoration: none; font-size: 13px; }
+    #topbar a.back:hover { color: #e8e0d0; }
+    #topbar .title { font-size: 15px; letter-spacing: 3px; margin-right: auto; }
+    #topbar button {
+        padding: 5px 14px; background: #4a3f7a; color: #f0ead8;
+        border: none; border-radius: 4px; font-size: 13px; cursor: pointer; font-family: inherit;
+    }
+    #topbar button:hover { background: #5b4e96; }
+    #topbar button:disabled { opacity: .5; cursor: default; }
+    #status { font-size: 12px; color: #8a8296; }
+    #status.ok { color: #7dba7a; }
+    #status.err { color: #d9776f; }
+    #jsdos { flex: 1; min-height: 0; width: 100%; }
+    #jsdos * {
+        -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+        touch-action: none;
+    }
+</style>
+</head>
+<body>
+<div id="topbar">
+    <a class="back" href="/">◀ 游戏库</a>
+    <span class="title" id="gameTitle"></span>
+    <span id="status">正在加载…</span>
+    <button id="syncBtn" disabled>保存到云端</button>
+</div>
+<div id="jsdos"></div>
+<script src="/vendor/jsdos/js-dos.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

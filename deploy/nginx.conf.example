@@ -1,0 +1,32 @@
+# 放到 /etc/nginx/conf.d/dos-game.conf（或 sites-available 后软链），
+# 把 game.example.com 和证书路径改成你自己的，然后 nginx -t && systemctl reload nginx
+
+server {
+    listen 80;
+    server_name game.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name game.example.com;
+
+    # 改成你已有的证书路径
+    ssl_certificate     /etc/nginx/ssl/game.example.com.pem;
+    ssl_certificate_key /etc/nginx/ssl/game.example.com.key;
+
+    # 存档上传上限（实际存档只有几百 KB，留足余量）
+    client_max_body_size 25m;
+
+    # 游戏 bundle / wasm 较大，压缩交给静态文件本身，反代关闭缓冲加快首字节
+    location / {
+        proxy_pass http://127.0.0.1:8342;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_buffering off;
+        proxy_read_timeout 120s;
+    }
+}

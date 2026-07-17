@@ -1,0 +1,13 @@
+{
+  "name": "dos-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "自托管网页 DOS 游戏平台：登录鉴权 + 云存档后端（零依赖）",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

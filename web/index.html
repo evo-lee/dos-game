@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOS 游戏库</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+        background: #0d0d14; color: #e8e0d0;
+        font-family: "Songti SC", "STSong", "SimSun", serif;
+        padding: 48px 16px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 22px; letter-spacing: 6px; text-align: center; margin-bottom: 8px; }
+    .sub { text-align: center; font-size: 13px; color: #8a8296; letter-spacing: 3px; margin-bottom: 36px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    a.card {
+        display: block; padding: 24px 20px; text-decoration: none;
+        border: 1px solid #3a3550; border-radius: 8px; background: #16141f; color: #e8e0d0;
+        transition: border-color .15s;
+    }
+    a.card:hover { border-color: #7a6dbd; }
+    .card .title { font-size: 19px; letter-spacing: 4px; margin-bottom: 6px; }
+    .card .subtitle { font-size: 12px; color: #8a8296; letter-spacing: 2px; min-height: 16px; }
+    .card .save { font-size: 12px; color: #7dba7a; margin-top: 14px; }
+    .card .save.none { color: #5a5468; }
+    .foot { text-align: center; margin-top: 40px; }
+    .foot button {
+        padding: 5px 16px; background: transparent; color: #8a8296;
+        border: 1px solid #3a3550; border-radius: 4px; font-size: 13px; cursor: pointer; font-family: inherit;
+    }
+    #empty { text-align: center; color: #8a8296; font-size: 14px; padding: 40px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <h1>DOS 游戏库</h1>
+    <div class="sub">选择一个游戏开始 · 存档自动同步云端</div>
+    <div class="grid" id="grid"></div>
+    <div id="empty" hidden>还没有游戏，请先用 scripts/build-bundle.sh 打包并上传</div>
+    <div class="foot"><button id="logoutBtn">退出登录</button></div>
+</div>
+<script>
+"use strict";
+(async () => {
+    const resp = await fetch("/api/games", { cache: "no-store" });
+    if (resp.status === 401) { location.href = "/login.html"; return; }
+    const { games } = await resp.json();
+    const grid = document.getElementById("grid");
+    if (!games.length) document.getElementById("empty").hidden = false;
+    for (const g of games) {
+        const a = document.createElement("a");
+        a.className = "card";
+        a.href = "/play.html?game=" + encodeURIComponent(g.id);
+        const save = g.saveMtime
+            ? "云存档 · " + new Date(g.saveMtime).toLocaleString()
+            : "暂无云存档";
+        a.innerHTML =
+            '<div class="title"></div><div class="subtitle"></div>' +
+            '<div class="save' + (g.saveMtime ? "" : " none") + '"></div>';
+        a.querySelector(".title").textContent = g.title;
+        a.querySelector(".subtitle").textContent = g.subtitle || "";
+        a.querySelector(".save").textContent = save;
+        grid.appendChild(a);
+    }
+})().catch((e) => {
+    document.getElementById("empty").hidden = false;
+    document.getElementById("empty").textContent = "加载失败：" + e.message;
+});
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await fetch("/api/logout", { method: "POST" }).catch(() => {});
+    location.href = "/login.html";
+});
+</script>
+</body>
+</html>

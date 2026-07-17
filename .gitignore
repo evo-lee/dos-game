@@ -1,3 +1,6 @@
-pal/WOR16.FON
 stderr.txt
 stdout.txt
+node_modules/
+server/data/
+web/game/*.jsdos
+*.env

@@ -1,0 +1,24 @@
+[Unit]
+Description=dos-game web server (browser DOS games with cloud saves)
+After=network.target
+
+[Service]
+Type=simple
+# 按实际部署路径修改
+WorkingDirectory=/opt/dos-game/server
+ExecStart=/usr/bin/node /opt/dos-game/server/index.js
+EnvironmentFile=/etc/dos-game.env
+Restart=on-failure
+RestartSec=3
+# 资源兜底，防止意外吃满小机器
+MemoryMax=256M
+# 以低权限用户运行（先 useradd -r -s /usr/sbin/nologin dosgame）
+User=dosgame
+Group=dosgame
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/dos-game/server/data
+
+[Install]
+WantedBy=multi-user.target

@@ -1,45 +1,42 @@
-# 《仙剑奇侠传DOS版》
+# dos-game
 
-#### 简介
-1995年7月10日出品（故常被称作“仙剑95版”），由大宇资讯狂徒创作群制作，是影响了整整一代玩家的游戏大作。发布有磁盘版和光盘版，但由于磁盘容量不足，因此有进行删减。本作自面世以来就长盛不衰，在游戏史上以惊人的生命力屹立十多年不倒。感人的剧情、动情的音乐、还有那优雅的诗词至今仍让老一辈的玩家难以忘怀。游戏的主角李逍遥、赵灵儿、林月如、阿奴，也成了游戏界的明星人物。游戏的总策划兼编剧姚壮宪也被誉为“仙剑之父”。美中不足的是，最初的DOS版游戏中法术、道具等缺乏说明。虽然有人认为《仙剑奇侠传》的巨大成功在后来客观上阻碍了其他国产游戏的创新和发展，但毫无疑问的是，《仙剑奇侠传》是中国游戏史上一座重要的里程碑。
+自托管的**网页版 DOS 游戏平台**：浏览器里用 [js-dos](https://js-dos.com)（WebAssembly 版 DOSBox）直接游玩经典 DOS 游戏，带账号密码保护和跨设备云存档。部署在自己的服务器上，2 核小机器即可（游戏模拟全部在浏览器端运行）。
 
-#### 支持平台
-- Windows XP、Windows 7、Windows 8、Windows 10
+## 内置游戏
 
-#### 使用
-```shell
-git clone https://github.com/handoing/Legend-of-Sword-and-Fairy
-cd Legend-of-Sword-and-Fairy
-./dosbox -conf jianti.conf // 简体版
-./dosbox -conf fanti.conf // 繁体版
-```
-也可通过双击./dos_cn.bat或./dos_tc.bat来启动程序。
+| id | 游戏 | 年代 |
+|----|------|------|
+| `sword` | 仙剑奇侠传 DOS 版 | 1995 |
+| `xuanyuan1` | 轩辕剑一 | 1990 |
+| `xuanyuan2` | 轩辕剑二 | 1994 |
 
-#### 配置
-配置文件为jianti.conf和fanti.conf，可自行配置。
-```shell
-[sdl]
-# fullscreen -- Start dosbox directly in fullscreen.
-# fulldouble -- Use double buffering in fullscreen.
-# fullfixed -- Don't resize the screen when in fullscreen.
-# fullresolution -- What resolution to use for fullscreen, use together with fullfixed.
-# output -- What to use for output: surface,overlay,opengl,openglnb,ddraw.
-# hwscale -- Extra scaling of window if the output device supports hardware scaling.
-# autolock -- Mouse will automatically lock, if you click on the screen.
-# sensitiviy -- Mouse sensitivity.
-# waitonerror -- Wait before closing the console if dosbox has an error.
-# priority -- Priority levels for dosbox: lower,normal,higher,highest.
-#             Second entry behind the comma is for when dosbox is not focused/minimized.
-# mapperfile -- File used to load/save the key/event mappings from.
+## 特性
 
-fullscreen=false
-fulldouble=false
-fullfixed=true
-fullresolution=640x480
-......
+- **纯浏览器游玩**：js-dos v7 全套资源自托管，无外部 CDN 依赖，手机浏览器也能玩（内置虚拟按键）
+- **云存档**：存档以 js-dos 文件系统变更层的形式存到服务器，任何设备登录即可续档；每游戏独立存档槽 + 自动保留最近 10 份备份
+- **密码保护**：整站在登录墙后（单账号，凭据放服务器环境变量），带防爆破锁定
+- **零依赖后端**：`server/index.js` 只用 Node 标准库，服务器上不需要 `npm install`
+- **统一扩展标准**：加一个新游戏 = 放文件 + 写一份 conf + 跑一条打包命令
+
+## 快速开始（本地）
+
+```bash
+bash scripts/build-bundle.sh   # 打包 games-src/ 下全部游戏
+cd server && AUTH_USER=test AUTH_PASS=test123 SESSION_SECRET=dev node index.js
+# 打开 http://127.0.0.1:8342
 ```
 
-#### 截图
+## 部署 / 加游戏
+
+- 部署到服务器（nginx + HTTPS + systemd）：见 [deploy/DEPLOY.md](./deploy/DEPLOY.md)
+- 架构说明与新增游戏的统一标准（也是给 AI agent 的操作手册）：见 [AGENTS.md](./AGENTS.md)
+
+## 截图
+
 ![](./screenshots/i1.JPG)
 ![](./screenshots/i2.JPG)
 ![](./screenshots/i3.JPG)
+
+## 版权说明
+
+仓库内游戏文件版权归原发行商（大宇资讯等）所有，仅供个人怀旧研究使用；平台代码部分可自由使用。游戏数据来源与校验值参考 [rwv/chinese-dos-games](https://github.com/rwv/chinese-dos-games)。
